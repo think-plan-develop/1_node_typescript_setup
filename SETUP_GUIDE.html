@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production-Level Node.js + TypeScript Setup Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 50px 40px;
+        }
+
+        section {
+            margin-bottom: 50px;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            font-weight: 600;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.3em;
+            margin: 25px 0 15px 0;
+            font-weight: 600;
+        }
+
+        p {
+            margin-bottom: 15px;
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+            font-size: 0.95em;
+        }
+
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        .bash { color: #ce9178; }
+        .keyword { color: #569cd6; }
+        .string { color: #ce9178; }
+        .function { color: #dcdcaa; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9ff;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .dependency-grid {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .dependency-item {
+            display: flex;
+            align-items: center;
+            margin: 12px 0;
+            font-size: 1.05em;
+        }
+
+        .checkmark {
+            color: #28a745;
+            font-size: 1.3em;
+            margin-right: 12px;
+            font-weight: bold;
+        }
+
+        .arrow {
+            color: #667eea;
+            font-weight: bold;
+            margin: 0 8px;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+
+        .note strong {
+            color: #856404;
+        }
+
+        .checklist {
+            background: #d4edda;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 25px 0;
+            border-left: 4px solid #28a745;
+        }
+
+        .checklist li {
+            list-style: none;
+            margin: 10px 0;
+            font-size: 1.05em;
+        }
+
+        .checklist li:before {
+            content: "✅ ";
+            margin-right: 10px;
+        }
+
+        .next-steps {
+            background: #cce5ff;
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 4px solid #0066cc;
+        }
+
+        .next-steps h3 {
+            color: #0066cc;
+        }
+
+        .next-steps ol {
+            margin-left: 25px;
+        }
+
+        .next-steps li {
+            margin: 12px 0;
+            font-size: 1.05em;
+        }
+
+        .tree-diagram {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            line-height: 2;
+            border-left: 4px solid #667eea;
+            font-size: 0.95em;
+            overflow-x: auto;
+        }
+
+        .flow-diagram {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            line-height: 1.8;
+            border-left: 4px solid #667eea;
+            font-size: 0.95em;
+            color: #333;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 1.1em;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 40px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #667eea, transparent);
+            margin: 40px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 0;
+            }
+
+            header {
+                padding: 40px 20px;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 30px 20px;
+            }
+
+            h2 {
+                font-size: 1.4em;
+            }
+
+            pre {
+                font-size: 0.85em;
+                padding: 15px;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+
+        .highlight-yellow {
+            background: #fffacd;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        strong {
+            color: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Production-Level Node.js + TypeScript Setup Guide</h1>
+            <p>A comprehensive guide for setting up a professional Node.js application with TypeScript</p>
+        </header>
+
+        <div class="content">
+            <!-- Section 1 -->
+            <section>
+                <h2><span class="step-number">1</span>Create Project</h2>
+                <p>Initialize a new Node.js project:</p>
+                <pre><code class="bash">mkdir node-ts-app
+cd node-ts-app
+npm init -y</code></pre>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- Section 2 -->
+            <section>
+                <h2><span class="step-number">2</span>Install Runtime Dependencies</h2>
+                <p>Install production dependencies (example with Express):</p>
+                <pre><code class="bash">npm install express</code></pre>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- Section 3 -->
+            <section>
+                <h2><span class="step-number">3</span>Install Development Dependencies</h2>
+                <p>Install tools for TypeScript development:</p>
+                <pre><code class="bash">npm install -D typescript ts-node nodemon @types/node @types/express</code></pre>
+
+                <h3>Dependency Reference</h3>
+                <div class="dependency-grid">
+                    <div class="dependency-item">
+                        <span class="checkmark">✓</span>
+                        <code>typescript</code>
+                        <span class="arrow">→</span>
+                        <span>Compiles TypeScript → JavaScript</span>
+                    </div>
+                    <div class="dependency-item">
+                        <span class="checkmark">✓</span>
+                        <code>ts-node</code>
+                        <span class="arrow">→</span>
+                        <span>Runs .ts files directly (no build step needed)</span>
+                    </div>
+                    <div class="dependency-item">
+                        <span class="checkmark">✓</span>
+                        <code>nodemon</code>
+                        <span class="arrow">→</span>
+                        <span>Auto-restarts server on file changes</span>
+                    </div>
+                    <div class="dependency-item">
+                        <span class="checkmark">✓</span>
+                        <code>@types/node</code>
+                        <span class="arrow">→</span>
+                        <span>Type definitions for Node.js</span>
+                    </div>
+                    <div class="dependency-item">
+                        <span class="checkmark">✓</span>
+                        <code>@types/express</code>
+                        <span class="arrow">→</span>
+                        <span>Type definitions for Express</span>
+                    </div>
+                </div>
+
+                <div class="note">
+                    <strong>Note:</strong> <code>-D</code> flag installs as <strong>development dependency</strong> (<code>devDependencies</code>). These won't be included in production builds.
+                </div>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- Section 4 -->
+            <section>
+                <h2><span class="step-number">4</span>Generate TypeScript Configuration</h2>
+                <p>Generate the TypeScript configuration file:</p>
+                <pre><code class="bash">npx tsc --init</code></pre>
+                <p>This creates <code>tsconfig.json</code> in your project root.</p>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- Section 5 -->
+            <section>
+                <h2><span class="step-number">5</span>Recommended Project Structure</h2>
+                <div class="tree-diagram">
+<pre>node-ts-app/
+│
+├── src/
+│   ├── app.ts                 # Main application entry
+│   ├── routes/                # API route definitions
+│   ├── controllers/           # Route handlers
+│   ├── services/              # Business logic
+│   ├── middleware/            # Custom middleware
+│   └── utils/                 # Utility functions
+│
+├── dist/                      # Compiled JavaScript (generated)
+│
+├── package.json               # Project metadata & scripts
+├── tsconfig.json              # TypeScript configuration
+└── .env                       # Environment variables</pre>
+                </div>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- Section 6 -->
+            <section>
+                <h2><span class="step-number">6</span>Configure tsconfig.json</h2>
+                <p>Recommended TypeScript compiler options:</p>
+                <pre><code>{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    "strict": true,
+    "esModuleInterop": true,
+
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  }
+}</code></pre>
+
+                <h3>Configuration Breakdown</h3>
+                <table>
+                    <tr>
+                        <th>Option</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><code>target: "ES2023"</code></td>
+                        <td>Use modern JavaScript features</td>
+                    </tr>
+                    <tr>
+                        <td><code>module: "NodeNext"</code></td>
+                        <td>ESM/CommonJS compatibility</td>
+                    </tr>
+                    <tr>
+                        <td><code>rootDir: "./src"</code></td>
+                        <td>Source files location</td>
+                    </tr>
+                    <tr>
+                        <td><code>outDir: "./dist"</code></td>
+                        <td>Compiled output location</td>
+                    </tr>
+                    <tr>
+                        <td><code>strict: true</code></td>
+                        <td>Enable all strict type checks</td>
+                    </tr>
+                    <tr>
+                        <td><code>esModuleInterop: true</code></td>
+                        <td>Better ES6 module compatibility</td>
+                    </tr>
+                </table>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- Section 7 -->
+            <section>
+                <h2><span class="step-number">7</span>Create Express Server</h2>
+                <p>Create your main application file at <code>src/app.ts</code>:</p>
+                <pre><code>import express from "express";
+
+const app = express();
+
+app.get("/", (_, res) => {
+  res.send("Node TypeScript App");
+});
+
+app.listen(3000, () => {
+  console.log("Server running on port 3000");
+});</code></pre>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- Section 8 -->
+            <section>
+                <h2><span class="step-number">8</span>Add NPM Scripts</h2>
+                <p>Update <code>package.json</code> with development and build scripts:</p>
+                <pre><code>{
+  "scripts": {
+    "dev": "nodemon --exec ts-node src/app.ts",
+    "build": "tsc",
+    "start": "node dist/app.js"
+  }
+}</code></pre>
+
+                <h3>Development Script Breakdown</h3>
+                <div class="flow-diagram">
+npm run dev
+    ↓
+nodemon --exec ts-node src/app.ts
+    ├─ nodemon
+    │  ├─ Watches for file changes
+    │  └─ Auto-restarts on save
+    │
+    └─ ts-node src/app.ts
+       ├─ Compiles TypeScript to JavaScript
+       └─ Executes in Node.js runtime
+                </div>
+
+                <h3>Script Reference</h3>
+                <table>
+                    <tr>
+                        <th>Script</th>
+                        <th>Purpose</th>
+                    </tr>
+                    <tr>
+                        <td><code>npm run dev</code></td>
+                        <td>Start development server with auto-reload (file watching enabled)</td>
+                    </tr>
+                    <tr>
+                        <td><code>npm run build</code></td>
+                        <td>Compile TypeScript → JavaScript to <code>dist/</code> folder</td>
+                    </tr>
+                    <tr>
+                        <td><code>npm start</code></td>
+                        <td>Run production-ready compiled JavaScript</td>
+                    </tr>
+                </table>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- Section 9 -->
+            <section>
+                <h2><span class="step-number">9</span>Run Development Server</h2>
+                <p>Start the development server with auto-reload:</p>
+                <pre><code class="bash">npm run dev</code></pre>
+                <p><strong>The server will:</strong></p>
+                <ul style="margin-left: 25px; line-height: 2;">
+                    <li>✓ Start on port 3000</li>
+                    <li>✓ Auto-restart when files change</li>
+                    <li>✓ Show any TypeScript compilation errors</li>
+                </ul>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- Section 10 -->
+            <section>
+                <h2><span class="step-number">10</span>Build for Production</h2>
+                <p>Compile TypeScript to JavaScript:</p>
+                <pre><code class="bash">npm run build</code></pre>
+                <p>This generates optimized JavaScript files in the <code>dist/</code> directory.</p>
+                <p>Then run in production:</p>
+                <pre><code class="bash">npm start</code></pre>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- Summary Checklist -->
+            <section>
+                <h2>✓ Summary Checklist</h2>
+                <div class="checklist">
+                    <ul>
+                        <li>Project initialized with <code>npm init -y</code></li>
+                        <li>Dependencies installed (runtime + dev)</li>
+                        <li>TypeScript configured via <code>tsconfig.json</code></li>
+                        <li>Project structure created</li>
+                        <li>Express server implemented</li>
+                        <li>NPM scripts configured</li>
+                        <li>Development workflow ready</li>
+                    </ul>
+                </div>
+            </section>
+
+            <div class="divider"></div>
+
+            <!-- Next Steps -->
+            <section>
+                <div class="next-steps">
+                    <h3>📋 Next Steps</h3>
+                    <ol>
+                        <li><strong>Add Environment Variables:</strong> Create <code>.env</code> file for configuration</li>
+                        <li><strong>Setup Routing:</strong> Create route handlers in <code>src/routes/</code></li>
+                        <li><strong>Add Middleware:</strong> Implement custom middleware for error handling, logging, etc.</li>
+                        <li><strong>Database Connection:</strong> Integrate MongoDB, PostgreSQL, or other databases</li>
+                        <li><strong>Testing:</strong> Add Jest or Mocha for unit testing</li>
+                        <li><strong>Linting:</strong> Configure ESLint and Prettier for code quality</li>
+                    </ol>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p><strong>Production-Level Node.js + TypeScript Setup Guide</strong></p>
+            <p style="margin-top: 10px; font-size: 0.95em;">Updated: June 2026</p>
+        </footer>
+    </div>
+</body>
+</html>
