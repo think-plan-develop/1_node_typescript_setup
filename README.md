@@ -46,6 +46,24 @@ npm install -D typescript ts-node nodemon @types/node @types/express
 ✓ @types/express → Type definitions for Express
 ```
 
+@types/node 
+    Node.js
+    │
+    ├── fs
+    ├── path
+    ├── process
+    ├── Buffer
+    └── http
+
+    TypeScript
+    │
+    └── "I don't know what these are."
+
+    @types/node
+    │
+    └── "Here are the definitions for all Node.js APIs."
+
+
 > **Note:** `-D` flag installs as **development dependency** (`devDependencies`). These won't be included in production builds.
 
 ---
